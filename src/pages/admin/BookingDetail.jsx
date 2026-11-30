@@ -3,8 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { parseISO, startOfMonth } from 'date-fns'
 import { supabase, publicUrl } from '../../lib/supabase'
 import { ACTIVE, FINISHED, REMOVALS, SERVICES, STATUS, calcPrice, intensiveAllowed } from '../../lib/config'
-import { balanceOf, fmtDate, fmtDateLong, fmtTime, peso, ymd } from '../../lib/format'
-import { Btn, Card, ConfirmDialog, ErrorText, Field, StatusBadge, inputCls } from '../../components/ui'
+import { balanceOf, donePatch, fmtDate, fmtDateLong, fmtTime, peso, ymd } from '../../lib/format'
+import { PayMethod, Btn, Card, ConfirmDialog, ErrorText, Field, StatusBadge, inputCls } from '../../components/ui'
 import Calendar from '../../components/Calendar'
 import Countdown from '../../components/Countdown'
 import ReceiptModal from '../../components/ReceiptModal'
@@ -100,6 +100,7 @@ export default function BookingDetail() {
   const [rejectNote, setRejectNote] = useState('')
   const [busy, setBusy] = useState(false)
   const blk = useBlocklist()
+  const [payBy, setPayBy] = useState('cash')
   const [blkAsk, setBlkAsk] = useState(false)
   const [blkErr, setBlkErr] = useState('')
   const [msg, setMsg] = useState('')
@@ -179,7 +180,11 @@ export default function BookingDetail() {
         </span>
       </span>) },
     cancel:   { status: 'cancelled', title: 'Cancel this booking?', label: 'Yes, cancel it', danger: true, body: `This cancels ${b.full_name}'s confirmed booking on ${fmtDate(b.slot_date)} at ${fmtTime(b.slot_time)} and opens the slot. This can't be undone.` },
-    complete: { status: 'completed', title: 'Mark as completed?', label: 'Yes, completed', body: 'The appointment is done.' },
+    complete: { status: 'completed', title: 'Mark as completed?', label: 'Yes, completed', body: b.balance_paid != null ? 'The appointment is done.' : (
+      <span className="block space-y-3">
+        <span className="block">The appointment is done, and the balance of <b className="text-rose">{peso(balanceOf(b.final_price, b.estimated_price, b.dp_amount).left)}</b> will be marked as paid.</span>
+        <PayMethod value={payBy} onChange={setPayBy} />
+      </span>) },
     noshow:   { status: 'no_show',   title: 'Mark as no-show?', label: 'Yes, no-show', danger: true, body: `${b.full_name} did not show up. The slot will be opened.` },
   }
   const act = dlg && ACTIONS[dlg]
@@ -190,6 +195,7 @@ export default function BookingDetail() {
       if (confirmAmt === '' || Number(confirmAmt) < 1) return setAmtTried(true)
       patch.dp_amount = Number(confirmAmt)
     }
+    if (dlg === 'complete') Object.assign(patch, donePatch(b, payBy))
     if (dlg === 'reject') patch.status_note = rejectNote.trim() || null
     setBusy(true); setErr('')
     let { error } = await supabase.from('bookings').update(patch).eq('id', b.id)

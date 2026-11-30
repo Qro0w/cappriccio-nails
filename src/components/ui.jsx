@@ -121,3 +121,14 @@ export function CopyButton({ text, label = 'Copy', className = '' }) {
   }
   return <Btn variant="soft" className={`!min-h-11 px-4 text-sm ${className}`} onClick={copy}>{done ? '✓ Copied' : `⧉ ${label}`}</Btn>
 }
+
+// Cash / GCash picker used when marking an appointment as done
+export function PayMethod({ value, onChange }) {
+  const seg = (on) => `min-h-10 flex-1 rounded-xl text-sm font-semibold transition-colors ${on ? 'bg-cream text-ink' : 'text-cream/70'}`
+  return (
+    <div className="flex gap-1 rounded-2xl bg-cream/5 p-1" role="radiogroup" aria-label="Balance paid by">
+      <button type="button" role="radio" aria-checked={value === 'cash'} className={seg(value === 'cash')} onClick={() => onChange('cash')}>Cash</button>
+      <button type="button" role="radio" aria-checked={value === 'gcash'} className={seg(value === 'gcash')} onClick={() => onChange('gcash')}>GCash</button>
+    </div>
+  )
+}

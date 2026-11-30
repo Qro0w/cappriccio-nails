@@ -3,8 +3,8 @@ import { startOfMonth } from 'date-fns'
 import { supabase } from '../../lib/supabase'
 import { Link } from 'react-router-dom'
 import { ACTIVE, ACTIVE_FILTERS, HISTORY_FILTERS, REMOVALS, SERVICES } from '../../lib/config'
-import { balanceOf, fmtDateLong, fmtTime, peso, slotStart, ymd } from '../../lib/format'
-import { Btn, Card, ConfirmDialog, StatusBadge, inputCls } from '../../components/ui'
+import { donePatch, balanceOf, fmtDateLong, fmtTime, peso, slotStart, ymd } from '../../lib/format'
+import { PayMethod, Btn, Card, ConfirmDialog, StatusBadge, inputCls } from '../../components/ui'
 import { EmptyState, Skeleton } from '../../components/Feedback'
 import { IgIcon } from '../../components/Icons'
 import Calendar from '../../components/Calendar'
@@ -21,6 +21,7 @@ export default function Dashboard() {
   const [view, setView] = useRemembered('bk.view', 'today')
   const [quick, setQuick] = useState(null) // { b, status }
   const [qBusy, setQBusy] = useState(false)
+  const [payBy, setPayBy] = useState('cash')
   const [filter, setFilter] = useRemembered('bk.filter', 'all') // History filter
   const [aFilter, setAFilter] = useRemembered('bk.aFilter', 'payment_submitted') // Active filter
   const [q, setQ] = useRemembered('bk.q', '')
@@ -88,7 +89,8 @@ export default function Dashboard() {
   const nextId = todays.find((b) => ACTIVE.includes(b.status) && slotStart(b.slot_date, b.slot_time) > Date.now() - 2 * 36e5)?.id
   async function runQuick() {
     setQBusy(true)
-    await supabase.from('bookings').update({ status: quick.status }).eq('id', quick.b.id)
+    const patch = { status: quick.status, ...(quick.status === 'completed' ? donePatch(quick.b, payBy) : {}) }
+    await supabase.from('bookings').update(patch).eq('id', quick.b.id)
     setQBusy(false); setQuick(null); load()
   }
 
@@ -209,7 +211,14 @@ export default function Dashboard() {
       )}
       <ConfirmDialog open={!!quick} busy={qBusy}
         title={quick?.status === 'completed' ? 'Mark as done?' : 'Mark as no-show?'}
-        body={quick ? `${quick.b.full_name} · ${fmtTime(quick.b.slot_time)}` : ''}
+        body={quick ? (
+          <div className="space-y-3">
+            <div>{quick.b.full_name} · {fmtTime(quick.b.slot_time)}</div>
+            {quick.status === 'completed' && quick.b.balance_paid == null && <>
+              <div>The balance of <b className="text-rose">{peso(balanceOf(quick.b.final_price, quick.b.estimated_price, quick.b.dp_amount).left)}</b> will be marked as paid.</div>
+              <PayMethod value={payBy} onChange={setPayBy} />
+            </>}
+          </div>) : ''}
         confirmLabel={quick?.status === 'completed' ? 'Yes, done' : 'Yes, no-show'} danger={quick?.status === 'no_show'}
         onConfirm={runQuick} onCancel={() => setQuick(null)} />
     </div>

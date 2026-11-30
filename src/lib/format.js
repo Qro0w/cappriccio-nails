@@ -28,3 +28,11 @@ export function balanceOf(finalPrice, estimated, dp) {
   return { total, paid: Number(dp || 0), left: Math.max(0, total - Number(dp || 0)), usingEstimate: finalPrice == null || finalPrice === '' }
 }
 export const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2))
+
+// "Done" also records the balance as paid (whatever is left after the downpayment).
+// Returns {} when the balance was already recorded, so a manual amount is never overwritten.
+export function donePatch(b, method) {
+  if (b.balance_paid != null) return {}
+  const { left } = balanceOf(b.final_price, b.estimated_price, b.dp_amount)
+  return { balance_paid: left, balance_method: method, balance_paid_at: new Date().toISOString() }
+}
