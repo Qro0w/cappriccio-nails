@@ -101,5 +101,6 @@ export const ALL_TIMES = ['09:00', '11:00', '12:00', '13:00', '14:30', '16:00', 
 export const RULESET_LABEL = {
   sheet: 'Service rules from the sheet',
   nov_test: 'November test run (tier does not limit times)',
+  simple: '1 PM: no removals · other times: anything',
 }
 export const TIER_COUNT = 4

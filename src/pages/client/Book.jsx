@@ -9,6 +9,9 @@ import { policiesFrom, policyVersionFrom, usePublicSettings } from '../../lib/pu
 import { EmptyState, Skeleton } from '../../components/Feedback'
 import { AFTER_RESERVE, F_HARD_NOTE, HARD_FULL_NOTE, REMOVAL_NOTE, SERVICE_GROUPS, TIER_NOTE, policyAccepted, savePolicyAccepted, POLICY_INTRO } from '../../lib/content'
 import Rich from '../../components/Rich'
+
+// the 5pm-only notes belong to the December 2026 sheet rules; they disappear once December is over
+const SHEET_MONTHS_LEFT = new Date() < new Date('2027-01-01T00:00:00+08:00')
 import { IgIcon } from '../../components/Icons'
 import { cleanIg, cleanPhone, fmtDate, fmtTime, peso, validPhone } from '../../lib/format'
 import { BackLink, Btn, Card, ErrorText, Field, FieldError, FormAlert, Shell, inputCls, scrollToFirst } from '../../components/ui'
@@ -107,8 +110,8 @@ function Build({ form, setForm, onNext, onBack }) {
                 ...['My Work', 'Foreign Removals'].flatMap((g) => opts.filter((k) => REMOVALS[k].group === g)
                   .map((k) => ({ value: k, label: REMOVALS[k].label, extra: `+${peso(REMOVALS[k].fee)}`, group: g }))),
               ]} />
-              {form.removal === 'f_hard' && <span className="mt-1 block text-xs font-semibold text-peach">{F_HARD_NOTE}</span>}
-              {form.removal === 'hard_full' && <span className="mt-1 block text-xs font-semibold text-peach">{HARD_FULL_NOTE}</span>}
+              {form.removal === 'f_hard' && SHEET_MONTHS_LEFT && <span className="mt-1 block text-xs font-semibold text-peach">{F_HARD_NOTE}</span>}
+              {form.removal === 'hard_full' && SHEET_MONTHS_LEFT && <span className="mt-1 block text-xs font-semibold text-peach">{HARD_FULL_NOTE}</span>}
               <span className="mt-1 block text-xs text-cream/60"><Rich text={REMOVAL_NOTE} /></span>
             </Field>
           </Card>

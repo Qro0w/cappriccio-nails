@@ -2,6 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { eachWeekOfInterval, endOfMonth, endOfWeek, format, isSameMonth, parseISO, startOfMonth } from 'date-fns'
 import { supabase } from '../../lib/supabase'
 import { ACTIVE, RULESET_LABEL } from '../../lib/config'
+
+// Dec 2026 and earlier: sheet rules; Jan 2027 onwards: only "1 PM = no removals"
+const defaultRules = (monthKey) => (monthKey >= '2027-01-01' ? 'simple' : 'sheet')
 import { fmtDate, fmtDateLong, fmtTime, ymd } from '../../lib/format'
 import { Btn, Card, ConfirmDialog, ErrorText, Field, Switch, inputCls } from '../../components/ui'
 import Calendar from '../../components/Calendar'
@@ -137,7 +140,7 @@ export default function Schedule() {
   }
 
   async function setMonthVisible(on) {
-    done(await supabase.from('schedule_months').upsert({ month: monthKey, visible: on, ruleset: mrow?.ruleset || 'sheet' }))
+    done(await supabase.from('schedule_months').upsert({ month: monthKey, visible: on, ruleset: mrow?.ruleset || defaultRules(monthKey) }))
   }
   async function setDayFlag(k, patch) {
     const row = days.find((d) => d.day === k)
@@ -158,7 +161,7 @@ export default function Schedule() {
           const k = ymd(d)
           if (!dates.includes(k)) rows.push(flag(k, false))
         }
-        const r = await supabase.from('schedule_months').upsert({ month: mk, visible: true, ruleset: months.find((m) => m.month === mk)?.ruleset || 'sheet' })
+        const r = await supabase.from('schedule_months').upsert({ month: mk, visible: true, ruleset: months.find((m) => m.month === mk)?.ruleset || defaultRules(mk) })
         if (r.error) return done(r)
         opened++
       }
