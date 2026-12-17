@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { RATES, SERVICE_GROUPS } from '../lib/content'
+import { SERVICE_GROUPS } from '../lib/content'
+import { priceText, useRates } from './ServicePicker'
 import { Btn } from './ui'
 import Collapsible from './Collapsible'
 import Rich from './Rich'
@@ -26,6 +27,7 @@ function RateBlock({ head, rows }) {
 
 export default function ServiceInfo({ onNext }) {
   const [tab, setTab] = useState('services')
+  const { rates: RATES, toggle } = useRates()
   const [open, setOpen] = useState(null)
   const seg = (on) => `min-h-11 flex-1 rounded-lg text-sm font-semibold ${on ? 'bg-rose text-ink' : 'text-cream/70'}`
 
@@ -42,7 +44,7 @@ export default function ServiceInfo({ onNext }) {
           <h2 className="text-xs font-semibold uppercase tracking-widest text-cream/60">{g.title}</h2>
           {g.intro && <p className="text-[13px] leading-snug text-cream/75"><Rich text={g.intro} /></p>}
           {g.items.map((s) => (
-            <Collapsible key={s.name} title={s.name} right={<span className="text-xs text-rose">{s.price}</span>}
+            <Collapsible key={s.name} title={s.name} right={<span className="text-xs text-rose">{priceText(s)}</span>}
               open={open === s.name} onToggle={() => setOpen(open === s.name ? null : s.name)}>
               <div className="space-y-2 text-[13px] leading-snug text-cream/80">
                 <p><Rich text={s.text} /></p>
@@ -60,6 +62,7 @@ export default function ServiceInfo({ onNext }) {
 
       {tab === 'rates' && (
         <div className="space-y-5">
+          {toggle}
           <section className="space-y-4 rounded-2xl border border-cream/10 bg-wine/60 p-4">
             <h2 className="text-xs font-semibold uppercase tracking-widest text-cream/60">Base Rates</h2>
             {RATES.base.map((b) => <RateBlock key={b.head} {...b} />)}

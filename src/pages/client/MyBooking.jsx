@@ -285,7 +285,7 @@ export default function MyBooking() {
           <h2 className="mb-1 font-semibold text-peach">Booking details</h2>
           {rows.map(([k, v]) => <div key={k} className="flex justify-between gap-3"><span className="text-cream/60">{k}</span><span className="text-right">{v}</span></div>)}
           <div className="space-y-0.5 border-t border-cream/10 pt-2 text-xs text-cream/60">
-            {priceBreakdown(b.service, b.length, b.removal, b.intensive).map((l) => (
+            {priceBreakdown(b.service, b.length, b.removal, b.intensive, b.slot_date).map((l) => (
               <div key={l.label} className="flex justify-between"><span>{l.label}</span><span>{peso(l.amount)}</span></div>
             ))}
           </div>

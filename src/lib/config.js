@@ -24,12 +24,28 @@ export const REMOVALS = {
 }
 
 export const INTENSIVE_FEE = 300
-const BASE = {
+const BASE_2026 = {
   biab: 550,
   hardgel: 590,
   softgel:  { short: 580, medium: 620, long: 650 },
   hardgele: { short: 650, medium: 700, long: 750 },
 }
+// ---- New rates for appointments from January 2027 (her price-increase announcement) ----
+// Must match calc_price_2027() in the database (supabase/20_prices_2027.sql)
+export const NEW_PRICES_FROM = '2027-01-01'
+const BASE_2027 = {
+  biab: 620,
+  hardgel: 690,
+  softgel:  { short: 680, medium: 720, long: 800 },
+  hardgele: { short: 720, medium: 800, long: 860 },
+}
+const FEES_2027 = { fill: 100, soft: 120, f_soft: 250 } // other removals keep their price
+// today in Manila, as yyyy-mm-dd
+const todayPH = () => new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10)
+// new prices apply by APPOINTMENT date; with no date yet, by today's date
+export const isNewPricing = (date) => (date || todayPH()) >= NEW_PRICES_FROM
+const baseFor = (date) => (isNewPricing(date) ? BASE_2027 : BASE_2026)
+export const removalFee = (removal, date) => (isNewPricing(date) && FEES_2027[removal] != null ? FEES_2027[removal] : REMOVALS[removal]?.fee || 0)
 
 // Which removals each service can pick (must match removal_ok() in the database):
 //  - Structured fill: BIAB / Hard Gel mani only
@@ -48,22 +64,23 @@ export function intensiveAllowed(service, tier, removal) {
 }
 
 // Must match calc_price() in the database
-export function calcPrice(service, length, removal, intensive) {
+// date = appointment date (yyyy-mm-dd); leave out when not picked yet
+export function calcPrice(service, length, removal, intensive, date) {
   if (!service || !removal) return null
-  const b = BASE[service]
+  const b = baseFor(date)[service]
   const base = typeof b === 'number' ? b : b?.[length]
   if (base == null) return null
-  return base + REMOVALS[removal].fee + (intensive ? INTENSIVE_FEE : 0)
+  return base + removalFee(removal, date) + (intensive ? INTENSIVE_FEE : 0)
 }
 
 // Line-by-line estimate shown to clients: [{ label, amount }]
-export function priceBreakdown(service, length, removal, intensive) {
+export function priceBreakdown(service, length, removal, intensive, date) {
   if (!service) return []
-  const b = BASE[service]
+  const b = baseFor(date)[service]
   const base = typeof b === 'number' ? b : b?.[length]
   const out = []
   if (base != null) out.push({ label: SERVICES[service].label + (typeof b === 'number' || !length ? '' : ` (${length})`), amount: base })
-  if (removal && REMOVALS[removal]?.fee) out.push({ label: REMOVALS[removal].label.replace(/\*$/, ''), amount: REMOVALS[removal].fee })
+  if (removal && removalFee(removal, date)) out.push({ label: REMOVALS[removal].label.replace(/\*$/, ''), amount: removalFee(removal, date) })
   if (intensive) out.push({ label: 'Intensive Manicure', amount: INTENSIVE_FEE })
   return out
 }

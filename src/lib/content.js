@@ -117,13 +117,13 @@ export const SERVICE_GROUPS = [
       'These are types of manicures that add a layer to your __//natural nail only, with no added length or extension//__. This product adds strength, shape, and structure to help prevent chipping and breakage, rather than simply applying gel polish for color.',
     items: [
       {
-        key: 'biab', name: 'BIAB (Builder In A Bottle)', price: '₱550',
+        key: 'biab', name: 'BIAB (Builder In A Bottle)', price: '₱550', price2027: '₱620',
         text: 'A more flexible and natural-feeling form of structured manicure. A soft builder gel that can be removed with acetone soak-off.',
         recHeader: 'Recommended for',
         rec: ['those only occasionally getting their nails done', 'those who want to maintain __short-medium nails only__', 'those with already thick and strong nail beds'],
       },
       {
-        key: 'hardgel', name: 'Hard Gel Overlay', price: '₱590',
+        key: 'hardgel', name: 'Hard Gel Overlay', price: '₱590', price2027: '₱690',
         text: 'A more rigid manicure that provides a more durable structure to the natural nails. Must only be removed professionally to avoid damage to natural nails.',
         recHeader: 'Recommended for',
         rec: ['those who are committed to growing their natural nails longer', 'those who want to grow their nails medium to long', 'those who plan to maintain their nails monthly', 'those with thinner, more fragile nail plates'],
@@ -135,12 +135,12 @@ export const SERVICE_GROUPS = [
     intro: 'This service adds durable artificial length to the natural nail.',
     items: [
       {
-        key: 'softgel', name: 'Soft Gel Extensions', price: '₱580 – ₱650',
+        key: 'softgel', name: 'Soft Gel Extensions', price: '₱580 – ₱650', price2027: '₱680 – ₱800',
         text: '__The most common form of extension__ using full-cover soft-gel tips that are applied over the natural nail to add different lengths and shapes; must be completely removed at every appointment. __Suitable for all__',
         rec: [],
       },
       {
-        key: 'hardgele', name: 'Hard Gel Extensions', price: '₱650 – ₱750',
+        key: 'hardgele', name: 'Hard Gel Extensions', price: '₱650 – ₱750', price2027: '₱720 – ₱860',
         text: 'A lesser-known type of extension that uses a file-off hard gel to add length and structure to the natural nail. Unlike soft gel extensions, Hard Gel extensions are manually built with gel forms rather than applying a pre-shaped full-cover tip.',
         recHeader: 'Similar to a hard gel manicure, it is recommended for',
         rec: ['those who are committed to growing their natural nails longer', 'those who want to grow their nails medium to long', 'those who plan to maintain their nails monthly', 'those with thinner, more fragile nail plates'],
@@ -161,6 +161,11 @@ export const SERVICE_GROUPS = [
 ]
 
 // ---------- Rates (doc page "Rates") ----------
+const RATE_NOTES = [
+    '*Structured manicure Fills/ Fills in general are considered a removal',
+    '__Structured mani fill only available for those that pick BIAB and Hard Gel mani__',
+    '__BIAB full removal only available for those that pick Soft Gel and Hard Gel Extensions__',
+  ]
 export const RATES = {
   base: [
     { head: 'Structured Manicures', rows: [['BIAB', '550'], ['Hard Gel Mani', '590']] },
@@ -172,12 +177,23 @@ export const RATES = {
     { head: 'My Work', rows: [['Structured Manicure Fill*', '80'], ['Soft Gel removal w/ new set', '100'], ['Hard Gel full removal', '200'], ['BIAB full removal', '100']] },
     { head: 'Foreign Removals', rows: [['Foreign Soft Gel removal w/new set', '200'], ['Foreign Hard gel removal w/new set', '300']] },
   ],
-  notes: [
-    '*Structured manicure Fills/ Fills in general are considered a removal',
-    '__Structured mani fill only available for those that pick BIAB and Hard Gel mani__',
-    '__BIAB full removal only available for those that pick Soft Gel and Hard Gel Extensions__',
-  ],
+  notes: RATE_NOTES,
 }
+// Same table with the prices that start January 2027
+export const RATES_2027 = {
+  base: [
+    { head: 'Structured Manicures', rows: [['BIAB', '620'], ['Hard Gel Mani', '690']] },
+    { head: 'Soft Gel Extensions', rows: [['Short', '680'], ['Medium', '720'], ['Long', '800']] },
+    { head: 'Hard Gel Extensions', rows: [['Short', '720'], ['Medium', '800'], ['Long', '860']] },
+    { head: 'Add-on', rows: [['Intensive Manicure', '300']] },
+  ],
+  removals: [
+    { head: 'My Work', rows: [['Structured Manicure Fill*', '100'], ['Soft Gel removal w/ new set', '120'], ['Hard Gel full removal', '200'], ['BIAB full removal', '100']] },
+    { head: 'Foreign Removals', rows: [['Foreign Soft Gel removal w/new set', '250'], ['Foreign Hard gel removal w/new set', '300']] },
+  ],
+  notes: RATE_NOTES,
+}
+
 
 // ---------- Appointment form (doc "Flow of appointment form") ----------
 export const TIER_NOTE = 'Prices will still vary within tiers depending on exact design; for the exact price, message me directly.'

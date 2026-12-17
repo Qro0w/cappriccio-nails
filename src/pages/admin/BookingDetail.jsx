@@ -308,7 +308,7 @@ export default function BookingDetail() {
           {ed && (() => {
             const se = serviceErrors(ed.svc)
             const nameErr = !ed.name.trim() ? 'Enter a name.' : ''
-            const newPrice = calcPrice(ed.svc.service, SERVICES[ed.svc.service]?.ext ? ed.svc.length : null, ed.svc.removal, ed.svc.intensive && intensiveAllowed(ed.svc.service, ed.svc.tier, ed.svc.removal))
+            const newPrice = calcPrice(ed.svc.service, SERVICES[ed.svc.service]?.ext ? ed.svc.length : null, ed.svc.removal, ed.svc.intensive && intensiveAllowed(ed.svc.service, ed.svc.tier, ed.svc.removal), b.slot_date)
             return (
               <div className="space-y-3">
                 <Field label="Name" error={edTried ? nameErr : ''}><input className={inputCls} value={ed.name} onChange={(e) => setEd({ ...ed, name: e.target.value })} /></Field>

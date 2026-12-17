@@ -44,7 +44,7 @@ export default function NewBooking() {
   }
   const all = { ...errs, ...sErr }
   const missing = Object.entries(all).filter(([, v]) => v).map(([k]) => ({ name: 'Name', phone: 'Phone', date: 'Date', time: 'Time', dp: 'Downpayment', service: 'Service', length: 'Length', removal: 'Removal', tier: 'Tier' }[k]))
-  const price = calcPrice(svc.service, SERVICES[svc.service]?.ext ? svc.length : null, svc.removal, svc.intensive)
+  const price = calcPrice(svc.service, SERVICES[svc.service]?.ext ? svc.length : null, svc.removal, svc.intensive, f.date || undefined)
 
   async function save() {
     if (missing.length) return setTried(true)
