@@ -42,8 +42,10 @@ const BASE_2027 = {
 const FEES_2027 = { fill: 100, soft: 120, f_soft: 250 } // other removals keep their price
 // today in Manila, as yyyy-mm-dd
 const todayPH = () => new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10)
-// new prices apply by APPOINTMENT date; with no date yet, by today's date
-export const isNewPricing = (date) => (date || todayPH()) >= NEW_PRICES_FROM
+// The new prices are what clients see everywhere. Only an appointment that is already
+// dated before January 2027 (the December slots) is charged the old prices.
+export const isNewPricing = (date) => !date || date >= NEW_PRICES_FROM
+export const oldPricesStillUsed = () => todayPH() < NEW_PRICES_FROM // December slots still bookable
 const baseFor = (date) => (isNewPricing(date) ? BASE_2027 : BASE_2026)
 export const removalFee = (removal, date) => (isNewPricing(date) && FEES_2027[removal] != null ? FEES_2027[removal] : REMOVALS[removal]?.fee || 0)
 

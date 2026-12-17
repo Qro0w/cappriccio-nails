@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { parseISO, startOfMonth } from 'date-fns'
 import { supabase } from '../../lib/supabase'
-import { IG_DM_URL, IG_HANDLE, INTENSIVE_FEE, LENGTHS, REMOVALS, SERVICES, NEW_PRICES_FROM, calcPrice, intensiveAllowed, isNewPricing, priceBreakdown, removalOptions } from '../../lib/config'
+import { IG_DM_URL, IG_HANDLE, INTENSIVE_FEE, LENGTHS, REMOVALS, SERVICES, calcPrice, intensiveAllowed, oldPricesStillUsed, priceBreakdown, removalOptions } from '../../lib/config'
 import { policiesFrom, policyVersionFrom, usePublicSettings } from '../../lib/publicSettings'
 import { EmptyState, Skeleton } from '../../components/Feedback'
 import { AFTER_RESERVE, F_HARD_NOTE, HARD_FULL_NOTE, REMOVAL_NOTE, SERVICE_GROUPS, TIER_NOTE, policyAccepted, savePolicyAccepted, POLICY_INTRO } from '../../lib/content'
@@ -62,7 +62,7 @@ function Build({ form, setForm, onNext, onBack }) {
   useEffect(() => { setBlocked(false) }, [form.phone, form.instagram])
   const e = effective(form)
   const price = calcPrice(form.service, e.length, form.removal, e.intensive)
-  const price2027 = isNewPricing() ? null : calcPrice(form.service, e.length, form.removal, e.intensive, NEW_PRICES_FROM)
+  const priceDec = oldPricesStillUsed() ? calcPrice(form.service, e.length, form.removal, e.intensive, '2026-12-31') : null
   const opts = form.service ? removalOptions(form.service) : []
   const problems = validate(form)
   const err = (id) => (tried ? problems.find((x) => x.id === id)?.msg : undefined)
@@ -155,7 +155,7 @@ function Build({ form, setForm, onNext, onBack }) {
               </span>
               <span className="font-display text-2xl font-semibold text-rose">{peso(price)}</span>
             </button>
-            {price2027 != null && price2027 !== price && <p className="text-right text-xs text-peach">For appointments from January 2027: {peso(price2027)}</p>}
+            {priceDec != null && priceDec !== price && <p className="text-right text-xs text-peach">December 2026 appointments: {peso(priceDec)}</p>}
             <Reveal open={breakdown}>
               <div className="mt-1 space-y-0.5 text-xs text-cream/70">
                 {priceBreakdown(form.service, e.length, form.removal, e.intensive).map((l) => (
