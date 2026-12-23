@@ -30,7 +30,7 @@ Deno.serve(async (req) => {
     // subject that is a plain "mailto:name@domain" or "https://..." with no spaces.
     const clean = (v?: string) => (v || '').trim().replace(/^["']|["']$/g, '').replace(/\s+/g, '')
     let subject = clean(Deno.env.get('VAPID_SUBJECT'))
-    if (!/^mailto:[^@\s]+@[^@\s]+\.[^@\s]+$/.test(subject) && !/^https:\/\/[^\s]+$/.test(subject)) subject = 'https://cappriccionails.vercel.app'
+    if (!/^mailto:[^@\s]+@[^@\s]+\.[^@\s]+$/.test(subject) && !/^https:\/\/[^\s]+$/.test(subject)) subject = 'https://cappriccio-nails.vercel.app'
     webpush.setVapidDetails(subject, clean(Deno.env.get('VAPID_PUBLIC_KEY')), clean(Deno.env.get('VAPID_PRIVATE_KEY')))
 
     const { data: subs } = await db.from('push_subscriptions').select('endpoint,p256dh,auth')
